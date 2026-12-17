@@ -30,29 +30,41 @@
         </inertial>
     </link>
     <!-- 호출한 부품을 실제로 사용-->
-    <xacro:sensor_d435i parent="base_link" use_nominal_extrinsics="true">
-        <!-- d435i카메라를 몸통 중심기준으로 앞으로 20cm, 위로 10cm포지션에 붙여라-->
-        <origin xyz="0.2 0 0.1" rpy="0 0 0" />
-    </xacro:sensor_d435i>
-    <!-- Gazebo가 D435i처럼 컬러, 깊이 영상을 만들게 하는 가상 센서-->
-    <gazebo reference="camera_link">
-        <sensor name="d435i" type="rgbd_camera">
-            <always_on>true</always_on>
-            <update_rate>15</update_rate>
-            <topic>camera</topic>
-            <gz_frame_id>camera_depth_frame</gz_frame_id>
-            <camera>
-                <!-- 수평 시야각 약 86도 -->
-                <horizontal_fov>1.518</horizontal_fov>
-                <image>
-                    <width>640</width>
-                    <height>360</height>
-                </image>
-                <clip>
-                    <near>0.15</near>
-                    <far>3.0</far>
-                </clip>
-            </camera>
-        </sensor>
-    </gazebo>
+    <!-- 매크로 선언-->
+    <xacro:macro name="rgbd" params="id xyz pitch yaw w=640 h:=360 far:=3.0">
+        <xacro:sensor_d435i parent="base_link" name="${id}" use_nominal_extrinsics="true">
+            <!-- d435i카메라를 몸통 중심기준으로 앞으로 xm, 옆으로 ym, 위로 zm 포지션에 붙여라-->
+            <origin xyz="${xyz}" rpy="0 ${pitch} ${yaw}" />
+        </xacro:sensor_d435i>
+        <!-- Gazebo가 D435i처럼 컬러, 깊이 영상을 만들게 하는 가상 센서-->
+        <gazebo reference="${id}_link">
+            <sensor name="${id}_rgbd" type="rgbd_camera">
+                <always_on>true</always_on>
+                <update_rate>15</update_rate>
+                <topic>${id}</topic>
+                <gz_frame_id>${id}_depth_frame</gz_frame_id>
+                <camera>
+                    <!-- 수평 시야각 약 86도 -->
+                    <horizontal_fov>1.518</horizontal_fov>
+                    <image>
+                        <width>${w}</width>
+                        <height>${h}</height>
+                    </image>
+                    <clip>
+                        <near>0.15</near>
+                        <far>${far}</far>
+                    </clip>
+                </camera>
+            </sensor>
+        </gazebo>
+    </xacro:macro>
+
+    <!-- 전방 카메라 -->
+    <xacro:rgbd id="camera" xyz="0.2 0 0.1" pitch="${-15*pi/180}" yaw="0" />
+    <!-- 상부 카메라 -->
+    <xacro:rgbd id="upper" xyz="0 0 0.12" pitch="${-65*pi/180}" yaw="0" w="960" h="540" far="10.0" />
+    <!-- 왼쪽 카메라 -->
+    <xacro:rgbd id="left" xyz="0 0.15 0.1" pitch="0" yaw="${pi/2}" />
+    <!-- 오른쪽 카메라 -->
+    <xacro:rgbd id="right" xyz="0 -0.15 0.1" pitch="0" yaw="${-pi/2}" />
 </robot>
