@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<!--로봇이 어떤 부품으로 구성돼있고, 부품끼리 어디에 붙어있는지 적은 '설계도'. 마크업언어이기 때문에 부모자식관계.-->
+<robot name="mission_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <!-- 다른 파일의 부품 정의를 호출.(import)-->
+    <xacro:include filename="$(find realsense2_description)/urdf/_d435i.urdf.xacro" />
+    <!-- 부품 = link -->
+    <!-- 연결 = joint -->
+    <!-- html이랑 다르게 완전 하이어라키가 아닌, link와 joint가 최상위에서 감쌈.-->
+    <link name="base_link">
+        <!-- 화면에 노출되는 모양 -->
+        <visual>
+            <geometry>
+                <box size="0.4 0.3 0.2" />
+            </geometry>
+            <material name="gray">
+                <color rgba="0.6 0.6 0.6 1" />
+            </material>
+        </visual>
+        <!-- 접점계산 -->
+        <collision>
+            <geometry>
+                <box size="0.4 0.3 0.2" />
+            </geometry>
+        </collision>
+        <!-- 무게(mass)와 얼마나 돌리기가 어려운지(inertia). Gazebo만 사용-->
+        <inertial>
+            <origin xyz="0 0 0" rpy="0 0 0" />
+            <mass value="5.0" />
+            <inertia ixx="0.054" ixy="0" ixz="0" iyy="0.083" iyz="0" izz="0.104" />
+        </inertial>
+    </link>
+    <!-- 호출한 부품을 실제로 사용-->
+    <xacro:sensor_d435i parent="base_link" use_nominal_extrinsics="true">
+        <!-- d435i카메라를 몸통 중심기준으로 앞으로 20cm, 위로 10cm포지션에 붙여라-->
+        <origin xyz="0.2 0 0.1" rpy="0 0 0" />
+    </xacro:sensor_d435i>
+    <!-- Gazebo가 D435i처럼 컬러, 깊이 영상을 만들게 하는 가상 센서-->
+    <gazebo reference="camera_link">
+        <sensor name="d435i" type="rgbd_camera">
+            <always_on>true</always_on>
+            <update_rate>15</update_rate>
+            <topic>camera</topic>
+            <gz_frame_id>camera_depth_frame</gz_frame_id>
+            <camera>
+                <!-- 수평 시야각 약 86도 -->
+                <horizontal_fov>1.518</horizontal_fov>
+                <image>
+                    <width>640</width>
+                    <height>360</height>
+                </image>
+                <clip>
+                    <near>0.15</near>
+                    <far>3.0</far>
+                </clip>
+            </camera>
+        </sensor>
+    </gazebo>
+</robot>
