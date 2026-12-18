@@ -2,7 +2,7 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
     <!-- base_link 기준 +X 전방, +Y 왼쪽, +Z 위. 길이 m, 질량 kg, 관성 kg·m². -->
 
-    <!-- 차체 크기와 질량. -->
+    <!-- 차체 충돌 상자 치수. 외장 메시의 실제 크기는 DAE 파일에 저장됨. -->
     <xacro:property name="base_length" value="0.40" />
     <xacro:property name="base_width" value="0.30" />
     <xacro:property name="base_height" value="0.20" />

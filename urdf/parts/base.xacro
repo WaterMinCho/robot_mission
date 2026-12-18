@@ -1,13 +1,11 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
     <link name="base_link">
+        <!-- 화면에 보이는 외장은 DAE를 사용하고, 접촉 계산은 단순한 상자로 처리함. -->
         <visual>
             <geometry>
-                <box size="${cfg.base_length} ${cfg.base_width} ${cfg.base_height}" />
+                <mesh filename="file://$(find robot_mission)/meshes/model3-shell.dae" />
             </geometry>
-            <material name="gray">
-                <color rgba="0.6 0.6 0.6 1" />
-            </material>
         </visual>
         <collision>
             <geometry>
