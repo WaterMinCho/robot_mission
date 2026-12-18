@@ -22,58 +22,13 @@
       <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Depot</uri>
       <static>true</static>
     </include>
+    <!-- 창고 작업자 -->
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Standing person/3</uri>
+      <name>warehouse_person</name>
+      <static>true</static>
+      <pose>2.3 -1.2 0 0 0 -1.570796</pose>
+    </include>
 
-    <!-- 로봇 앞 1.5m의 빨간 상자-->
-    <model name="red_box">
-      <static>true</static>
-      <pose>1.5 0 0.25 0 0 0</pose>
-      <link name="link">
-        <collision name="collision">
-          <geometry>
-            <box>
-              <size>0.5 0.5 0.5</size>
-            </box>
-          </geometry>
-        </collision>
-        <visual name="visual">
-          <geometry>
-            <box>
-              <size>0.5 0.5 0.5</size>
-            </box>
-          </geometry>
-          <material>
-            <ambient>0.8 0.1 0.1 1</ambient>
-            <diffuse>0.8 0.1 0.1 1</diffuse>
-          </material>
-        </visual>
-      </link>
-    </model>
-    <!-- 로봇 앞 2.5m, 왼쪽 0.8m의 파란 원기둥-->
-    <model name="blue_cylinder">
-      <static>true</static>
-      <pose>2.5 0.8 0.4 0 0 0</pose>
-      <link name="link">
-        <collision name="collision">
-          <geometry>
-            <cylinder>
-              <radius>0.2</radius>
-              <length>0.8</length>
-            </cylinder>
-          </geometry>
-        </collision>
-        <visual name="visual">
-          <geometry>
-            <cylinder>
-              <radius>0.2</radius>
-              <length>0.8</length>
-            </cylinder>
-          </geometry>
-          <material>
-            <ambient>0.1 0.2 0.8 1</ambient>
-            <diffuse>0.1 0.2 0.8 1</diffuse>
-          </material>
-        </visual>
-      </link>
-    </model>
   </world>
 </sdf>

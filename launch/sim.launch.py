@@ -24,9 +24,9 @@ def generate_launch_description():
         get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py'
     )
 
-    # 실행 인자. 값을 생략하면 기존 시작 위치에 로봇을 생성함.
+    # 실행 인자. 값을 생략하면 창고의 작업자와 같은 통로에 로봇을 생성함.
     spawn_y_arg = DeclareLaunchArgument(
-        'spawn_y', default_value='0.0', description='로봇 시작 위치 Y (m)'
+        'spawn_y', default_value='-1.2', description='로봇 시작 위치 Y (m)'
     )
     spawn_z_arg = DeclareLaunchArgument(
         'spawn_z', default_value='0.16', description='로봇 시작 높이 Z (m). 현재 바닥에서 1cm 여유'
