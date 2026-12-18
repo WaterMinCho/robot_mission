@@ -1,63 +1,104 @@
 import os
+
 from ament_index_python.packages import get_package_prefix, get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import AppendEnvironmentVariable, IncludeLaunchDescription
+from launch.actions import (
+    AppendEnvironmentVariable,
+    DeclareLaunchArgument,
+    IncludeLaunchDescription,
+)
+from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import Command
+from launch.substitutions import Command, LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
-# 시뮬레이션(Gazebo) 런처
-
 
 def generate_launch_description():
-    pkg_share = get_package_share_directory('robot_mission')
-    urdf_file = os.path.join(pkg_share, 'urdf', 'robot.urdf.xacro')
-    world_file = os.path.join(pkg_share, 'worlds', 'warehouse.sdf')
-    rviz_file = os.path.join(pkg_share, 'rviz', 'sim.rviz')
-    robot_description = ParameterValue(Command(['xacro ', urdf_file]), value_type=str)
-    gz_launch = os.path.join(get_package_share_directory(
-        'ros_gz_sim'), 'launch', 'gz_sim.launch.py')
+    # 설치된 패키지 기준으로 파일 경로를 찾음.
+    share = get_package_share_directory('robot_mission')
+    xacro_file = os.path.join(share, 'urdf', 'robot.urdf.xacro')
+    world_file = os.path.join(share, 'worlds', 'warehouse.sdf')
+    rviz_file = os.path.join(share, 'rviz', 'sim.rviz')
+    gz_launch = os.path.join(
+        get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py'
+    )
+
+    # 실행 인자. 값을 생략하면 기존 시작 위치에 로봇을 생성함.
+    spawn_y_arg = DeclareLaunchArgument(
+        'spawn_y', default_value='0.0', description='로봇 시작 위치 Y (m)'
+    )
+    spawn_z_arg = DeclareLaunchArgument(
+        'spawn_z', default_value='0.11', description='로봇 시작 높이 Z (m). 현재 바닥에서 1cm 여유'
+    )
+    use_rviz_arg = DeclareLaunchArgument(
+        'use_rviz', default_value='true', choices=['true', 'false'], description='RViz 실행 여부'
+    )
+    gz_flags_arg = DeclareLaunchArgument(
+        'gz_flags', default_value='-r', description='월드 경로 앞에 붙일 Gazebo 실행 옵션'
+    )
+
+    # RealSense가 제공하는 메시를 Gazebo에서 찾을 수 있도록 실행 전에 경로를 추가함.
+    sensor_path = AppendEnvironmentVariable(
+        'GZ_SIM_RESOURCE_PATH', os.path.join(get_package_prefix('realsense2_description'), 'share')
+    )
+    gazebo = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(gz_launch),
+        launch_arguments={'gz_args': [LaunchConfiguration('gz_flags'), ' ', world_file]}.items(),
+    )
+
+    # URDF가 YAML로 해석되지 않도록 문자열로 전달함.
+    robot_description = ParameterValue(Command(['xacro ', xacro_file]), value_type=str)
+    state_publisher = Node(
+        package='robot_state_publisher',
+        executable='robot_state_publisher',
+        parameters=[{'robot_description': robot_description, 'use_sim_time': True}],
+    )
+    spawn_robot = Node(
+        package='ros_gz_sim',
+        executable='create',
+        arguments=[
+            '-topic', 'robot_description', '-name', 'mission_robot',
+            '-y', LaunchConfiguration('spawn_y'),
+            '-z', LaunchConfiguration('spawn_z'),
+        ],
+    )
+
+    # 네 카메라에서 세 종류의 메시지를 받음. 점군은 전방만 연결함.
+    bridge_topics = ['/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock']
+    for camera_id in ('camera', 'upper', 'left', 'right'):
+        bridge_topics.extend([
+            f'/{camera_id}/image@sensor_msgs/msg/Image[gz.msgs.Image',
+            f'/{camera_id}/depth_image@sensor_msgs/msg/Image[gz.msgs.Image',
+            f'/{camera_id}/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
+        ])
+        if camera_id == 'camera':
+            bridge_topics.append(
+                '/camera/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked'
+            )
+
+    bridge = Node(
+        package='ros_gz_bridge',
+        executable='parameter_bridge',
+        arguments=bridge_topics,
+    )
+    rviz = Node(
+        package='rviz2',
+        executable='rviz2',
+        arguments=['-d', rviz_file],
+        parameters=[{'use_sim_time': True}],
+        condition=IfCondition(LaunchConfiguration('use_rviz')),
+    )
 
     return LaunchDescription([
-        AppendEnvironmentVariable('GZ_SIM_RESOURCE_PATH', os.path.join(
-            get_package_prefix('realsense2_description'), 'share')),
-        IncludeLaunchDescription(PythonLaunchDescriptionSource(gz_launch), launch_arguments={'gz_args': '-r ' + world_file}.items(),
-                                 ),
-        Node(
-            package='robot_state_publisher',
-            executable='robot_state_publisher',
-            parameters=[{'robot_description': robot_description, 'use_sim_time': True}],
-        ),
-        Node(
-            package='ros_gz_sim',
-            executable='create',
-            arguments=['-topic', 'robot_description', '-name', 'mission_robot', '-z', '0.11'],
-        ),
-        Node(
-            package='ros_gz_bridge',
-            executable='parameter_bridge',
-            arguments=[
-                '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
-                '/camera/image@sensor_msgs/msg/Image[gz.msgs.Image',
-                '/camera/depth_image@sensor_msgs/msg/Image[gz.msgs.Image',
-                '/camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
-                '/camera/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked',
-                '/upper/image@sensor_msgs/msg/Image[gz.msgs.Image',
-                '/upper/depth_image@sensor_msgs/msg/Image[gz.msgs.Image',
-                '/upper/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
-                '/left/image@sensor_msgs/msg/Image[gz.msgs.Image',
-                '/left/depth_image@sensor_msgs/msg/Image[gz.msgs.Image',
-                '/left/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
-                '/right/image@sensor_msgs/msg/Image[gz.msgs.Image',
-                '/right/depth_image@sensor_msgs/msg/Image[gz.msgs.Image',
-                '/right/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
-            ],
-        ),
-        Node(
-            package='rviz2',
-            executable='rviz2',
-            arguments=['-d', rviz_file],
-            parameters=[{'use_sim_time': True}],
-        ),
+        spawn_y_arg,
+        spawn_z_arg,
+        use_rviz_arg,
+        gz_flags_arg,
+        sensor_path,
+        gazebo,
+        state_publisher,
+        spawn_robot,
+        bridge,
+        rviz,
     ])

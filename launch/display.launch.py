@@ -2,7 +2,9 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.substitutions import Command
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import Command, LaunchConfiguration
+
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
@@ -16,18 +18,26 @@ def generate_launch_description():
     # ParameterValue가 없으면 런치가 URDF를 YAML로 풀어 읽다가 실패함.
     robot_description = ParameterValue(Command(['xacro ', urdf_file]), value_type=str)
 
+    rviz_config_arg = DeclareLaunchArgument(
+        'rviz_config',
+        default_value=rviz_file,
+        description='모델 확인용 RViz 설정 파일 경로',
+    )
+
+    state_publisher = Node(
+        package='robot_state_publisher',
+        executable='robot_state_publisher',
+        parameters=[{'robot_description': robot_description}],
+    )
+
+    rviz = Node(
+        package='rviz2',
+        executable='rviz2',
+        arguments=['-d', LaunchConfiguration('rviz_config')],
+    )
+
     return LaunchDescription([
-        # 프로그램이 두개 돌아감.(robot_state_publisher, rviz2)
-        Node(
-            package='robot_state_publisher',
-            executable='robot_state_publisher',
-            # robot_state_publisher를 킬 때 설계도 글을 넘김.(웹으로 따지면 로컬서버나 서버 켰을 때 값을 넘기는 것과 같음.)
-            parameters=[{'robot_description': robot_description}],
-        ),
-        Node(
-            package='rviz2',
-            executable='rviz2',
-            # RViz를 킬 때 저장해 둔 화면 설정 파일을 읽게 함.
-            arguments=['-d', rviz_file],
-        ),
+        rviz_config_arg,
+        state_publisher,
+        rviz,
     ])
