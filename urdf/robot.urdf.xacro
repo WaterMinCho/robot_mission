@@ -12,4 +12,10 @@
                 w="${cfg.upper_width}" h="${cfg.upper_height}" far="${cfg.upper_far}" />
     <xacro:rgbd id="left"  xyz="0 ${cfg.side_y} ${cfg.side_z}"  yaw_deg="${cfg.side_yaw_deg}" />
     <xacro:rgbd id="right" xyz="0 ${-cfg.side_y} ${cfg.side_z}" yaw_deg="${-cfg.side_yaw_deg}" />
+
+    <xacro:include filename="parts/wheel.xacro" />
+    <xacro:wheel id="front_left"  x="${cfg.wheel_x}"  y="${cfg.wheel_y}" />
+    <xacro:wheel id="front_right" x="${cfg.wheel_x}"  y="${-cfg.wheel_y}" />
+    <xacro:wheel id="rear_left"   x="${-cfg.wheel_x}" y="${cfg.wheel_y}" />
+    <xacro:wheel id="rear_right"  x="${-cfg.wheel_x}" y="${-cfg.wheel_y}" />
 </robot>

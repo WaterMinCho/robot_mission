@@ -12,6 +12,29 @@
     <xacro:property name="base_iyy" value="0.083" />
     <xacro:property name="base_izz" value="0.104" />
 
+    <!-- 바퀴. wheelbase는 앞뒤 축 간격, side_gap은 차체와 타이어 안쪽의 틈임. -->
+    <xacro:property name="wheelbase" value="0.26" />
+    <xacro:property name="wheel_radius" value="0.07" />
+    <xacro:property name="wheel_width" value="0.04" />
+    <xacro:property name="wheel_mass" value="0.30" />
+    <xacro:property name="side_gap" value="0.005" />
+    <xacro:property name="clearance" value="0.05" />
+
+    <!-- 좌우 바퀴 중심 간격 및 차체 중심 기준 축 위치. 좌우 부호는 조립할 때 지정함. -->
+    <xacro:property name="wheel_separation" value="${base_width + wheel_width + 2 * side_gap}" />
+    <xacro:property name="wheel_x" value="${wheelbase / 2}" />
+    <xacro:property name="wheel_y" value="${wheel_separation / 2}" />
+    <!-- 안착 높이는 차체 높이의 절반 + 지상고. 변경 시 sim.launch.py의 생성 높이도 확인함. -->
+    <xacro:property name="wheel_z" value="${wheel_radius - base_height / 2 - clearance}" />
+
+    <!-- 장식용 휠과 가운데 덮개. 두께는 타이어 폭에 양쪽 돌출분을 더한 값임. -->
+    <xacro:property name="rim_radius" value="0.044" />
+    <xacro:property name="rim_width" value="${wheel_width + 2 * 0.006}" />
+    <xacro:property name="hub_radius" value="0.018" />
+    <xacro:property name="hub_width" value="${wheel_width + 2 * 0.008}" />
+    <xacro:property name="rubber_rgba" value="0.15 0.17 0.20 1" />
+    <xacro:property name="silver_rgba" value="0.82 0.86 0.91 1" />
+
     <!-- RGB-D 기본 설정. 해상도 px, 갱신 빈도 Hz, 수평 화각 rad(약 87도), 깊이 m. -->
     <xacro:property name="cam_width" value="640" />
     <xacro:property name="cam_height" value="360" />

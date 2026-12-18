@@ -29,7 +29,7 @@ def generate_launch_description():
         'spawn_y', default_value='0.0', description='로봇 시작 위치 Y (m)'
     )
     spawn_z_arg = DeclareLaunchArgument(
-        'spawn_z', default_value='0.11', description='로봇 시작 높이 Z (m). 현재 바닥에서 1cm 여유'
+        'spawn_z', default_value='0.16', description='로봇 시작 높이 Z (m). 현재 바닥에서 1cm 여유'
     )
     use_rviz_arg = DeclareLaunchArgument(
         'use_rviz', default_value='true', choices=['true', 'false'], description='RViz 실행 여부'

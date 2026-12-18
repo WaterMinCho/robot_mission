@@ -1,0 +1,66 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <material name="rubber">
+        <color rgba="${cfg.rubber_rgba}" />
+    </material>
+    <material name="silver">
+        <color rgba="${cfg.silver_rgba}" />
+    </material>
+
+    <xacro:macro name="wheel" params="id x y">
+        <!-- 원기둥의 기본 축 Z를 바퀴 축 Y와 나란하게 놓음. -->
+        <xacro:property name="axle_rpy" value="${pi / 2} 0 0" />
+        <!-- 타이어를 균일한 원기둥으로 근사함. 회전축 Y의 관성은 X·Z와 다름. -->
+        <xacro:property name="i_xz" value="${cfg.wheel_mass * (3 * cfg.wheel_radius**2 + cfg.wheel_width**2) / 12}" />
+        <xacro:property name="i_y" value="${cfg.wheel_mass * cfg.wheel_radius**2 / 2}" />
+
+        <link name="${id}_wheel">
+            <visual>
+                <origin rpy="${axle_rpy}" />
+                <geometry>
+                    <cylinder radius="${cfg.wheel_radius}" length="${cfg.wheel_width}" />
+                </geometry>
+                <material name="rubber" />
+            </visual>
+            <visual>
+                <origin rpy="${axle_rpy}" />
+                <geometry>
+                    <cylinder radius="${cfg.hub_radius}" length="${cfg.hub_width}" />
+                </geometry>
+                <material name="rubber" />
+            </visual>
+            <collision>
+                <origin rpy="${axle_rpy}" />
+                <geometry>
+                    <cylinder radius="${cfg.wheel_radius}" length="${cfg.wheel_width}" />
+                </geometry>
+            </collision>
+            <inertial>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <mass value="${cfg.wheel_mass}" />
+                <inertia ixx="${i_xz}" ixy="0" ixz="0" iyy="${i_y}" iyz="0" izz="${i_xz}" />
+            </inertial>
+        </link>
+
+        <!-- 현재 실습에서는 주행 제어를 연결하기 전까지 바퀴를 고정함. -->
+        <joint name="${id}_wheel_joint" type="fixed">
+            <parent link="base_link" />
+            <child link="${id}_wheel" />
+            <origin xyz="${x} ${y} ${cfg.wheel_z}" />
+        </joint>
+
+        <link name="${id}_rim">
+            <visual>
+                <origin rpy="${axle_rpy}" />
+                <geometry>
+                    <cylinder radius="${cfg.rim_radius}" length="${cfg.rim_width}" />
+                </geometry>
+                <material name="silver" />
+            </visual>
+        </link>
+        <joint name="${id}_rim_joint" type="fixed">
+            <parent link="${id}_wheel" />
+            <child link="${id}_rim" />
+        </joint>
+    </xacro:macro>
+</robot>
