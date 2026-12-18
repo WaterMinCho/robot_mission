@@ -6,6 +6,18 @@ from setuptools import find_packages, setup
 
 package_name = 'robot_mission'
 
+
+def install_tree(root, suffixes):
+    # 상대 경로를 유지해야 설치 후에도 Xacro가 하위 폴더의 파일을 찾을 수 있음.
+    for folder, _, names in os.walk(root):
+        files = [
+            os.path.join(folder, name) for name in sorted(names)
+            if name.lower().endswith(suffixes)
+        ]
+        if files:
+            yield os.path.join('share', package_name, folder), files
+
+
 setup(
     name=package_name,
     version='0.0.0',
@@ -18,7 +30,7 @@ setup(
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
         (os.path.join('share', package_name, 'launch'), glob('launch/*')),
-        (os.path.join('share', package_name, 'urdf'), glob('urdf/*')),
+        *install_tree('urdf', ('.xacro', '.urdf')),
         (os.path.join('share', package_name, 'worlds'), glob('worlds/*')),
         # rviz폴더 만든 후에 해당 줄을 추가함. -> 빌드에 포함시킬 파일 목록인 것임.
         (os.path.join('share', package_name, 'rviz'), glob('rviz/*')),

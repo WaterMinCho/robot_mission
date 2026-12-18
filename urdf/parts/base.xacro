@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <link name="base_link">
+        <visual>
+            <geometry>
+                <box size="${cfg.base_length} ${cfg.base_width} ${cfg.base_height}" />
+            </geometry>
+            <material name="gray">
+                <color rgba="0.6 0.6 0.6 1" />
+            </material>
+        </visual>
+        <collision>
+            <geometry>
+                <box size="${cfg.base_length} ${cfg.base_width} ${cfg.base_height}" />
+            </geometry>
+        </collision>
+        <inertial>
+            <origin xyz="0 0 0" rpy="0 0 0" />
+            <mass value="${cfg.base_mass}" />
+            <inertia ixx="${cfg.base_ixx}" ixy="0" ixz="0"
+                     iyy="${cfg.base_iyy}" iyz="0" izz="${cfg.base_izz}" />
+        </inertial>
+    </link>
+</robot>

@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <!-- D435i의 링크를 기준으로 컬러·깊이 영상을 생성하는 Gazebo 센서를 연결함. -->
+    <xacro:macro name="gazebo_rgbd" params="id w h far">
+        <gazebo reference="${id}_link">
+            <sensor name="${id}_rgbd" type="rgbd_camera">
+                <always_on>true</always_on>
+                <update_rate>${cfg.cam_rate_hz}</update_rate>
+                <topic>${id}</topic>
+                <gz_frame_id>${id}_depth_frame</gz_frame_id>
+                <camera>
+                    <horizontal_fov>${cfg.cam_hfov_rad}</horizontal_fov>
+                    <image>
+                        <width>${w}</width>
+                        <height>${h}</height>
+                    </image>
+                    <clip>
+                        <near>${cfg.cam_near}</near>
+                        <far>${far}</far>
+                    </clip>
+                </camera>
+            </sensor>
+        </gazebo>
+    </xacro:macro>
+</robot>

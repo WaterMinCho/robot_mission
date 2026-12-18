@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:include filename="$(find realsense2_description)/urdf/_d435i.urdf.xacro" />
+    <xacro:include filename="../gazebo/rgbd.xacro" />
+
+    <xacro:macro name="rgbd" params="id xyz tilt_deg:=0 yaw_deg:=0
+                                     w:=${cfg.cam_width} h:=${cfg.cam_height} far:=${cfg.cam_far}">
+        <!-- 차체의 X축이 전방이므로 위를 볼 때 URDF의 pitch는 음수가 됨. -->
+        <xacro:sensor_d435i parent="base_link" name="${id}" use_nominal_extrinsics="true">
+            <origin xyz="${xyz}" rpy="0 ${-tilt_deg * pi / 180} ${yaw_deg * pi / 180}" />
+        </xacro:sensor_d435i>
+        <xacro:gazebo_rgbd id="${id}" w="${w}" h="${h}" far="${far}" />
+    </xacro:macro>
+</robot>

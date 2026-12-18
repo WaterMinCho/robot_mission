@@ -1,70 +1,15 @@
 <?xml version="1.0"?>
-<!--로봇이 어떤 부품으로 구성돼있고, 부품끼리 어디에 붙어있는지 적은 '설계도'. 마크업언어이기 때문에 부모자식관계.-->
 <robot name="mission_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
-    <!-- 다른 파일의 부품 정의를 호출.(import)-->
-    <xacro:include filename="$(find realsense2_description)/urdf/_d435i.urdf.xacro" />
-    <!-- 부품 = link -->
-    <!-- 연결 = joint -->
-    <!-- html이랑 다르게 완전 하이어라키가 아닌, link와 joint가 최상위에서 감쌈.-->
-    <link name="base_link">
-        <!-- 화면에 노출되는 모양 -->
-        <visual>
-            <geometry>
-                <box size="0.4 0.3 0.2" />
-            </geometry>
-            <material name="gray">
-                <color rgba="0.6 0.6 0.6 1" />
-            </material>
-        </visual>
-        <!-- 접점계산 -->
-        <collision>
-            <geometry>
-                <box size="0.4 0.3 0.2" />
-            </geometry>
-        </collision>
-        <!-- 무게(mass)와 얼마나 돌리기가 어려운지(inertia). Gazebo만 사용-->
-        <inertial>
-            <origin xyz="0 0 0" rpy="0 0 0" />
-            <mass value="5.0" />
-            <inertia ixx="0.054" ixy="0" ixz="0" iyy="0.083" iyz="0" izz="0.104" />
-        </inertial>
-    </link>
-    <!-- 호출한 부품을 실제로 사용-->
-    <!-- 매크로 선언-->
-    <xacro:macro name="rgbd" params="id xyz pitch yaw w=640 h:=360 far:=3.0">
-        <xacro:sensor_d435i parent="base_link" name="${id}" use_nominal_extrinsics="true">
-            <!-- d435i카메라를 몸통 중심기준으로 앞으로 xm, 옆으로 ym, 위로 zm 포지션에 붙여라-->
-            <origin xyz="${xyz}" rpy="0 ${pitch} ${yaw}" />
-        </xacro:sensor_d435i>
-        <!-- Gazebo가 D435i처럼 컬러, 깊이 영상을 만들게 하는 가상 센서-->
-        <gazebo reference="${id}_link">
-            <sensor name="${id}_rgbd" type="rgbd_camera">
-                <always_on>true</always_on>
-                <update_rate>15</update_rate>
-                <topic>${id}</topic>
-                <gz_frame_id>${id}_depth_frame</gz_frame_id>
-                <camera>
-                    <!-- 수평 시야각 약 86도 -->
-                    <horizontal_fov>1.518</horizontal_fov>
-                    <image>
-                        <width>${w}</width>
-                        <height>${h}</height>
-                    </image>
-                    <clip>
-                        <near>0.15</near>
-                        <far>${far}</far>
-                    </clip>
-                </camera>
-            </sensor>
-        </gazebo>
-    </xacro:macro>
+    <!-- 두 launch 파일이 여기를 읽음. 설정값은 cfg로 묶어 외부 매크로와의 이름 충돌을 피함. -->
+    <xacro:include filename="properties.xacro" ns="cfg" />
+    <xacro:include filename="parts/base.xacro" />
+    <xacro:include filename="sensors/d435i.xacro" />
 
-    <!-- 전방 카메라 -->
-    <xacro:rgbd id="camera" xyz="0.2 0 0.1" pitch="${-15*pi/180}" yaw="0" />
-    <!-- 상부 카메라 -->
-    <xacro:rgbd id="upper" xyz="0 0 0.12" pitch="${-65*pi/180}" yaw="0" w="960" h="540" far="10.0" />
-    <!-- 왼쪽 카메라 -->
-    <xacro:rgbd id="left" xyz="0 0.15 0.1" pitch="0" yaw="${pi/2}" />
-    <!-- 오른쪽 카메라 -->
-    <xacro:rgbd id="right" xyz="0 -0.15 0.1" pitch="0" yaw="${-pi/2}" />
+    <!-- id는 토픽과 좌표계 이름에도 사용함. 변경 시 브리지와 RViz 설정을 확인함. -->
+    <xacro:rgbd id="camera" xyz="${cfg.front_xyz}" tilt_deg="${cfg.front_tilt_deg}"
+                far="${cfg.front_far}" />
+    <xacro:rgbd id="upper" xyz="${cfg.upper_xyz}" tilt_deg="${cfg.upper_tilt_deg}"
+                w="${cfg.upper_width}" h="${cfg.upper_height}" far="${cfg.upper_far}" />
+    <xacro:rgbd id="left"  xyz="0 ${cfg.side_y} ${cfg.side_z}"  yaw_deg="${cfg.side_yaw_deg}" />
+    <xacro:rgbd id="right" xyz="0 ${-cfg.side_y} ${cfg.side_z}" yaw_deg="${-cfg.side_yaw_deg}" />
 </robot>

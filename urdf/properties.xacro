@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <!-- base_link 기준 +X 전방, +Y 왼쪽, +Z 위. 길이 m, 질량 kg, 관성 kg·m². -->
+
+    <!-- 차체 크기와 질량. -->
+    <xacro:property name="base_length" value="0.40" />
+    <xacro:property name="base_width" value="0.30" />
+    <xacro:property name="base_height" value="0.20" />
+    <xacro:property name="base_mass" value="5.0" />
+    <!-- 기존 차체 관성값을 유지함. 차체 치수나 질량을 바꿀 때 함께 재산정함. -->
+    <xacro:property name="base_ixx" value="0.054" />
+    <xacro:property name="base_iyy" value="0.083" />
+    <xacro:property name="base_izz" value="0.104" />
+
+    <!-- RGB-D 기본 설정. 해상도 px, 갱신 빈도 Hz, 수평 화각 rad(약 87도), 깊이 m. -->
+    <xacro:property name="cam_width" value="640" />
+    <xacro:property name="cam_height" value="360" />
+    <xacro:property name="cam_rate_hz" value="15" />
+    <xacro:property name="cam_hfov_rad" value="1.518" />
+    <xacro:property name="cam_near" value="0.15" />
+    <xacro:property name="cam_far" value="3.0" />
+
+    <!-- 전방만 더 멀리 측정하려면 front_far만 바꿈. RViz의 밝기 범위는 별도 설정임. -->
+    <xacro:property name="front_far" value="${cam_far}" />
+    <!-- 설치 각도는 도 단위. 양의 tilt는 위쪽, 양의 yaw는 왼쪽을 뜻하도록 정의. -->
+    <xacro:property name="front_tilt_deg" value="15" />
+    <xacro:property name="side_yaw_deg" value="90" />
+    <xacro:property name="front_xyz" value="${base_length / 2} 0 ${base_height / 2}" />
+    <xacro:property name="side_y" value="${base_width / 2}" />
+    <xacro:property name="side_z" value="${base_height / 2}" />
+
+    <!-- 선반 위를 보는 상부 센서는 지붕보다 2cm 높게 배치함. -->
+    <xacro:property name="upper_xyz" value="0 0 ${base_height / 2 + 0.02}" />
+    <xacro:property name="upper_tilt_deg" value="65" />
+    <xacro:property name="upper_width" value="960" />
+    <xacro:property name="upper_height" value="540" />
+    <xacro:property name="upper_far" value="10.0" />
+</robot>
