@@ -49,6 +49,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
+            'arm_goto = robot_mission.arm_goto:main',
         ],
     },
 )

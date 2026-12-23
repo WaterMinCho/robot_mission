@@ -1,0 +1,76 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <material name="arm">
+        <color rgba="${cfg.arm_rgba}" />
+    </material>
+
+    <!-- 팔 조각 하나. 아래 끝이 원점이고 +Z로 뻗는 균일한 원기둥으로 계산함. -->
+    <xacro:macro name="arm_link" params="id length radius mass">
+        <xacro:property name="i_side" value="${mass * (3 * radius**2 + length**2) / 12}" />
+        <link name="arm_${id}">
+            <visual>
+                <origin xyz="0 0 ${length / 2}" />
+                <geometry>
+                    <cylinder radius="${radius}" length="${length}" />
+                </geometry>
+                <material name="arm" />
+            </visual>
+            <!-- 관절 위치를 알아볼 수 있도록 위쪽 끝에 주황색 공을 그림. -->
+            <visual>
+                <origin xyz="0 0 ${length}" />
+                <geometry>
+                    <sphere radius="${1.3 * cfg.arm_radius}" />
+                </geometry>
+                <material name="wheel_marker" />
+            </visual>
+            <collision>
+                <origin xyz="0 0 ${length / 2}" />
+                <geometry>
+                    <cylinder radius="${radius}" length="${length}" />
+                </geometry>
+            </collision>
+            <inertial>
+                <origin xyz="0 0 ${length / 2}" />
+                <mass value="${mass}" />
+                <inertia ixx="${i_side}" ixy="0" ixz="0" iyy="${i_side}" iyz="0"
+                         izz="${mass * radius**2 / 2}" />
+            </inertial>
+        </link>
+    </xacro:macro>
+
+    <!-- 관절 하나. 한계는 도 단위로 받아 라디안으로 바꿈. -->
+    <xacro:macro name="arm_joint" params="id parent child xyz axis lower upper">
+        <joint name="arm_${id}_joint" type="revolute">
+            <parent link="${parent}" />
+            <child link="${child}" />
+            <origin xyz="${xyz}" />
+            <axis xyz="${axis}" />
+            <limit lower="${radians(lower)}" upper="${radians(upper)}"
+                   effort="${cfg.arm_effort}" velocity="${cfg.arm_speed_limit}" />
+        </joint>
+    </xacro:macro>
+
+    <xacro:arm_link id="base" length="${cfg.arm_base_length}" radius="${cfg.arm_base_radius}"
+                    mass="${cfg.arm_base_mass}" />
+    <xacro:arm_link id="upper" length="${cfg.arm_upper_length}" radius="${cfg.arm_radius}"
+                    mass="${cfg.arm_upper_mass}" />
+    <xacro:arm_link id="fore" length="${cfg.arm_fore_length}" radius="${cfg.arm_radius}"
+                    mass="${cfg.arm_fore_mass}" />
+    <link name="arm_tip" />
+
+    <xacro:arm_joint id="yaw" parent="base_link" child="arm_base" axis="0 0 1"
+                     xyz="${cfg.arm_x} 0 ${cfg.arm_z}"
+                     lower="${-cfg.arm_yaw_limit}" upper="${cfg.arm_yaw_limit}" />
+    <xacro:arm_joint id="shoulder" parent="arm_base" child="arm_upper" axis="0 1 0"
+                     xyz="0 0 ${cfg.arm_base_length}"
+                     lower="${-cfg.arm_shoulder_limit}" upper="${cfg.arm_shoulder_limit}" />
+    <!-- 팔꿈치는 한쪽으로만 굽힘. 같은 목표점에 대한 두 가지 자세 중 하나만 남음. -->
+    <xacro:arm_joint id="elbow" parent="arm_upper" child="arm_fore" axis="0 1 0"
+                     xyz="0 0 ${cfg.arm_upper_length}"
+                     lower="0" upper="${cfg.arm_elbow_limit}" />
+    <joint name="arm_tip_joint" type="fixed">
+        <parent link="arm_fore" />
+        <child link="arm_tip" />
+        <origin xyz="0 0 ${cfg.arm_fore_length}" />
+    </joint>
+</robot>

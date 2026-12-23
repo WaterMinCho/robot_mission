@@ -71,6 +71,9 @@ def generate_launch_description():
         '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
         '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
         '/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V',
+        '/arm/yaw@std_msgs/msg/Float64]gz.msgs.Double',
+        '/arm/shoulder@std_msgs/msg/Float64]gz.msgs.Double',
+        '/arm/elbow@std_msgs/msg/Float64]gz.msgs.Double',
     ]
     for camera_id in ('camera', 'upper', 'left', 'right'):
         bridge_topics.extend([

@@ -20,4 +20,7 @@
     <xacro:wheel id="rear_right"  x="${-cfg.wheel_x}" y="${-cfg.wheel_y}" />
 
     <xacro:include filename="gazebo/wheels.xacro" />
+
+    <xacro:include filename="parts/arm.xacro" />
+    <xacro:include filename="gazebo/arm.xacro" />
 </robot>

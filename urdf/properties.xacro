@@ -62,4 +62,28 @@
     <xacro:property name="upper_width" value="960" />
     <xacro:property name="upper_height" value="540" />
     <xacro:property name="upper_far" value="10.0" />
+
+    <!-- 뒤쪽 지붕에 세운 3관절 팔. 길이는 관절에서 다음 관절까지이고 fore는 팔 끝까지임. -->
+    <xacro:property name="arm_x" value="-0.12" />
+    <xacro:property name="arm_z" value="${base_height / 2 - 0.02}" />
+    <xacro:property name="arm_base_length" value="0.08" />
+    <xacro:property name="arm_upper_length" value="0.16" />
+    <xacro:property name="arm_fore_length" value="0.16" />
+    <xacro:property name="arm_base_radius" value="0.025" />
+    <xacro:property name="arm_radius" value="0.012" />
+    <xacro:property name="arm_base_mass" value="0.20" />
+    <xacro:property name="arm_upper_mass" value="0.18" />
+    <xacro:property name="arm_fore_mass" value="0.12" />
+    <!-- 관절 한계와 원위치(도). 0도는 팔을 위로 편 자세, 양의 각도는 팔이 뻗는 쪽으로 숙임. -->
+    <xacro:property name="arm_yaw_limit" value="170" />
+    <xacro:property name="arm_shoulder_limit" value="105" />
+    <xacro:property name="arm_elbow_limit" value="160" />
+    <xacro:property name="arm_shoulder_home" value="-30" />
+    <xacro:property name="arm_elbow_home" value="150" />
+    <!-- 최대 토크(N·m)와 움직이는 속도(rad/s). 관절의 속도 한계가 움직이는 속도와 같으면
+         목표각을 지나쳐도 멈추지 않아 두 배로 둠. -->
+    <xacro:property name="arm_effort" value="3.0" />
+    <xacro:property name="arm_speed" value="1.0" />
+    <xacro:property name="arm_speed_limit" value="${2 * arm_speed}" />
+    <xacro:property name="arm_rgba" value="0.93 0.94 0.96 1" />
 </robot>
