@@ -18,4 +18,6 @@
     <xacro:wheel id="front_right" x="${cfg.wheel_x}"  y="${-cfg.wheel_y}" />
     <xacro:wheel id="rear_left"   x="${-cfg.wheel_x}" y="${cfg.wheel_y}" />
     <xacro:wheel id="rear_right"  x="${-cfg.wheel_x}" y="${-cfg.wheel_y}" />
+
+    <xacro:include filename="gazebo/wheels.xacro" />
 </robot>

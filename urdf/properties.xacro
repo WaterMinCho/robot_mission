@@ -34,6 +34,10 @@
     <xacro:property name="hub_width" value="${wheel_width + 2 * 0.008}" />
     <xacro:property name="rubber_rgba" value="0.15 0.17 0.20 1" />
     <xacro:property name="silver_rgba" value="0.82 0.86 0.91 1" />
+    <!-- 휠 바깥쪽 회전 표시의 폭과 두께(m), 색상을 지정함. -->
+    <xacro:property name="marker_width" value="0.010" />
+    <xacro:property name="marker_depth" value="0.001" />
+    <xacro:property name="marker_rgba" value="1.0 0.28 0.01 1" />
 
     <!-- RGB-D 기본 설정. 해상도 px, 갱신 빈도 Hz, 수평 화각 rad(약 87도), 깊이 m. -->
     <xacro:property name="cam_width" value="640" />

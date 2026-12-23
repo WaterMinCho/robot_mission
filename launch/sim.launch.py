@@ -65,7 +65,10 @@ def generate_launch_description():
     )
 
     # 네 카메라에서 세 종류의 메시지를 받음. 점군은 전방만 연결함.
-    bridge_topics = ['/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock']
+    bridge_topics = [
+        '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
+        '/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model',
+    ]
     for camera_id in ('camera', 'upper', 'left', 'right'):
         bridge_topics.extend([
             f'/{camera_id}/image@sensor_msgs/msg/Image[gz.msgs.Image',

@@ -6,6 +6,9 @@
     <material name="silver">
         <color rgba="${cfg.silver_rgba}" />
     </material>
+    <material name="wheel_marker">
+        <color rgba="${cfg.marker_rgba}" />
+    </material>
 
     <xacro:macro name="wheel" params="id x y">
         <!-- 원기둥의 기본 축 Z를 바퀴 축 Y와 나란하게 놓음. -->
@@ -42,11 +45,12 @@
             </inertial>
         </link>
 
-        <!-- 현재 실습에서는 주행 제어를 연결하기 전까지 바퀴를 고정함. -->
-        <joint name="${id}_wheel_joint" type="fixed">
+        <!-- 좌우 모두 +Y축을 중심으로 회전함. 양의 각도에서 휠 윗점은 전방(+X)으로 이동함. -->
+        <joint name="${id}_wheel_joint" type="continuous">
             <parent link="base_link" />
             <child link="${id}_wheel" />
             <origin xyz="${x} ${y} ${cfg.wheel_z}" />
+            <axis xyz="0 1 0" />
         </joint>
 
         <link name="${id}_rim">
@@ -61,6 +65,22 @@
         <joint name="${id}_rim_joint" type="fixed">
             <parent link="${id}_wheel" />
             <child link="${id}_rim" />
+        </joint>
+
+        <!-- 12시 방향에 주황색 표시를 고정함. 충돌과 관성 계산에는 넣지 않음. -->
+        <xacro:property name="side" value="${1 if y > 0 else -1}" />
+        <link name="${id}_marker">
+            <visual>
+                <geometry>
+                    <box size="${cfg.marker_width} ${cfg.marker_depth} ${0.8 * (cfg.rim_radius - cfg.hub_radius)}" />
+                </geometry>
+                <material name="wheel_marker" />
+            </visual>
+        </link>
+        <joint name="${id}_marker_joint" type="fixed">
+            <parent link="${id}_rim" />
+            <child link="${id}_marker" />
+            <origin xyz="0 ${side * (cfg.rim_width + cfg.marker_depth) / 2} ${(cfg.hub_radius + cfg.rim_radius) / 2}" />
         </joint>
     </xacro:macro>
 </robot>
