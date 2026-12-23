@@ -40,7 +40,7 @@
     <xacro:property name="marker_depth" value="0.0015" />
     <xacro:property name="marker_rgba" value="1.0 0.28 0.01 1" />
 
-    <!-- RGB-D 기본 설정. 해상도 px, 갱신 빈도 Hz, 수평 화각 rad(약 87도), 깊이 m. -->
+    <!-- 카메라 기본값. 화각은 87도(1.518rad), near와 far는 깊이를 측정하는 범위(m). -->
     <xacro:property name="cam_width" value="640" />
     <xacro:property name="cam_height" value="360" />
     <xacro:property name="cam_rate_hz" value="15" />
@@ -48,9 +48,9 @@
     <xacro:property name="cam_near" value="0.15" />
     <xacro:property name="cam_far" value="3.0" />
 
-    <!-- 전방만 더 멀리 측정하려면 front_far만 바꿈. RViz의 밝기 범위는 별도 설정임. -->
+    <!-- 앞 카메라만 더 멀리 보게 하려면 front_far를 바꾸면 됨. RViz 밝기 범위도 따로 바꿔야 함. -->
     <xacro:property name="front_far" value="${cam_far}" />
-    <!-- 설치 각도는 도 단위. 양의 tilt는 위쪽, 양의 yaw는 왼쪽을 뜻하도록 정의. -->
+    <!-- 카메라 각도(도). tilt가 +면 위, yaw가 +면 왼쪽을 봄. -->
     <xacro:property name="front_tilt_deg" value="15" />
     <xacro:property name="side_yaw_deg" value="90" />
     <xacro:property name="front_xyz" value="${base_length / 2} 0 ${base_height / 2}" />

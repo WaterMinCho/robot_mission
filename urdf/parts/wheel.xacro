@@ -11,9 +11,9 @@
     </material>
 
     <xacro:macro name="wheel" params="id x y">
-        <!-- 원기둥의 기본 축 Z를 바퀴 축 Y와 나란하게 놓음. -->
+        <!-- 원기둥은 Z축 방향으로 서 있어서 Y축 방향으로 눕힘. -->
         <xacro:property name="axle_rpy" value="${pi / 2} 0 0" />
-        <!-- 타이어를 균일한 원기둥으로 근사함. 회전축 Y의 관성은 X·Z와 다름. -->
+        <!-- 관성은 원기둥 공식으로 계산함. 바퀴가 Y축으로 돌아서 Y만 값이 다름. -->
         <xacro:property name="i_xz" value="${cfg.wheel_mass * (3 * cfg.wheel_radius**2 + cfg.wheel_width**2) / 12}" />
         <xacro:property name="i_y" value="${cfg.wheel_mass * cfg.wheel_radius**2 / 2}" />
 
@@ -44,7 +44,7 @@
                 <inertia ixx="${i_xz}" ixy="0" ixz="0" iyy="${i_y}" iyz="0" izz="${i_xz}" />
             </inertial>
         </link>
-        <!-- 회전할 때 타이어가 축 방향으로 조금씩 미끄러지도록 설정함. -->
+        <!-- 제자리에서 돌 때 바퀴가 옆으로 조금 미끄러지게 함. -->
         <gazebo reference="${id}_wheel">
             <collision>
                 <surface>
@@ -58,7 +58,7 @@
             </collision>
         </gazebo>
 
-        <!-- 좌우 모두 +Y축을 중심으로 회전함. 양의 각도에서 휠 윗점은 전방(+X)으로 이동함. -->
+        <!-- 왼쪽, 오른쪽 모두 축이 +Y라서 각도가 커지면 앞으로 굴러감. -->
         <joint name="${id}_wheel_joint" type="continuous">
             <parent link="base_link" />
             <child link="${id}_wheel" />
@@ -80,7 +80,7 @@
             <child link="${id}_rim" />
         </joint>
 
-        <!-- 12시 방향에 주황색 표시를 고정함. 충돌과 관성 계산에는 넣지 않음. -->
+        <!-- 바퀴가 도는 게 보이게 주황색 표시를 붙임. -->
         <xacro:property name="side" value="${1 if y > 0 else -1}" />
         <link name="${id}_marker">
             <visual>

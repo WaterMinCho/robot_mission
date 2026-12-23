@@ -15,7 +15,7 @@ from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
-    # 설치된 패키지 기준으로 파일 경로를 찾음.
+    # install 폴더에서 이 패키지의 파일 위치를 찾음.
     share = get_package_share_directory('robot_mission')
     xacro_file = os.path.join(share, 'urdf', 'robot.urdf.xacro')
     world_file = os.path.join(share, 'worlds', 'warehouse.sdf')
@@ -24,7 +24,7 @@ def generate_launch_description():
         get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py'
     )
 
-    # 실행 인자. 값을 생략하면 창고의 작업자와 같은 통로에 로봇을 생성함.
+    # 기본값은 작업자가 서 있는 통로 쪽임.
     spawn_y_arg = DeclareLaunchArgument(
         'spawn_y', default_value='-0.9', description='로봇 시작 위치 Y (m)'
     )
@@ -43,7 +43,7 @@ def generate_launch_description():
         description='own은 직접 만든 팔, omy는 OMY-F3M'
     )
 
-    # RealSense와 OMY-F3M의 메시를 Gazebo에서 찾을 수 있도록 실행 전에 경로를 추가함.
+    # Gazebo가 카메라와 OMY-F3M 메시 파일을 찾을 수 있게 폴더를 알려줌.
     sensor_path = AppendEnvironmentVariable(
         'GZ_SIM_RESOURCE_PATH', os.path.join(get_package_prefix('realsense2_description'), 'share')
     )
@@ -56,7 +56,7 @@ def generate_launch_description():
         launch_arguments={'gz_args': [LaunchConfiguration('gz_flags'), ' ', world_file]}.items(),
     )
 
-    # URDF가 YAML로 해석되지 않도록 문자열로 전달함.
+    # value_type=str이 없으면 URDF를 YAML로 읽으려다 실패함.
     robot_description = ParameterValue(
         Command(['xacro ', xacro_file, ' arm:=', LaunchConfiguration('arm')]), value_type=str
     )
@@ -75,7 +75,7 @@ def generate_launch_description():
         ],
     )
 
-    # 네 카메라에서 세 종류의 메시지를 받음. 점군은 전방만 연결함.
+    # Gazebo랑 ROS 사이에 연결할 토픽 목록. 포인트 클라우드는 앞 카메라 것만 연결함.
     bridge_topics = [
         '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
         '/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model',

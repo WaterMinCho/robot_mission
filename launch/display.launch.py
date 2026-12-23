@@ -37,7 +37,7 @@ def generate_launch_description():
         parameters=[{'robot_description': robot_description}],
     )
 
-    # 모델 확인 중에는 슬라이더가 네 바퀴의 각도를 /joint_states로 보냄.
+    # 관절을 돌려보는 슬라이더 창. 움직인 각도를 /joint_states로 보냄.
     joint_gui = Node(
         package='joint_state_publisher_gui',
         executable='joint_state_publisher_gui',

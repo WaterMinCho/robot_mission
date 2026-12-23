@@ -5,7 +5,7 @@
 
     <xacro:macro name="rgbd" params="id xyz tilt_deg:=0 yaw_deg:=0
                                      w:=${cfg.cam_width} h:=${cfg.cam_height} far:=${cfg.cam_far}">
-        <!-- 차체의 X축이 전방이므로 위를 볼 때 URDF의 pitch는 음수가 됨. -->
+        <!-- URDF에서는 pitch가 -일 때 위를 보기 때문에 tilt 부호를 뒤집음. -->
         <xacro:sensor_d435i parent="base_link" name="${id}" use_nominal_extrinsics="true">
             <origin xyz="${xyz}" rpy="0 ${-tilt_deg * pi / 180} ${yaw_deg * pi / 180}" />
         </xacro:sensor_d435i>

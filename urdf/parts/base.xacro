@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
     <link name="base_link">
-        <!-- 화면에 보이는 외장은 DAE를 사용하고, 접촉 계산은 단순한 상자로 처리함. -->
+        <!-- 화면에는 DAE가 보이고 충돌은 상자로 계산함. -->
         <visual>
             <geometry>
                 <mesh filename="file://$(find robot_mission)/meshes/model3-shell.dae"

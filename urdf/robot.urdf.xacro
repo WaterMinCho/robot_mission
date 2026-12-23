@@ -1,11 +1,12 @@
 <?xml version="1.0"?>
 <robot name="mission_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
-    <!-- 두 launch 파일이 여기를 읽음. 설정값은 cfg로 묶어 외부 매크로와의 이름 충돌을 피함. -->
+    <!-- display.launch.py, sim.launch.py 둘 다 이 파일을 읽음.
+         properties.xacro 값은 외부 매크로와 이름이 안 겹치게 cfg.을 붙여서 씀. -->
     <xacro:include filename="properties.xacro" ns="cfg" />
     <xacro:include filename="parts/base.xacro" />
     <xacro:include filename="sensors/d435i.xacro" />
 
-    <!-- id는 토픽과 좌표계 이름에도 사용함. 변경 시 브리지와 RViz 설정을 확인함. -->
+    <!-- id가 토픽과 frame 이름 앞에 붙음. 바꾸면 브리지와 RViz 설정도 바꿔야 함. -->
     <xacro:rgbd id="camera" xyz="${cfg.front_xyz}" tilt_deg="${cfg.front_tilt_deg}"
                 far="${cfg.front_far}" />
     <xacro:rgbd id="upper" xyz="${cfg.upper_xyz}" tilt_deg="${cfg.upper_tilt_deg}"
