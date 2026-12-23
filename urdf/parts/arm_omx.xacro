@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <!-- ROBOTIS의 OpenMANIPULATOR-X를 설치된 패키지에서 그대로 불러옴. 관절 네 개와 집게가 있음. -->
+    <xacro:include filename="$(find open_manipulator_description)/urdf/open_manipulator_x/open_manipulator_x_arm.urdf.xacro" />
+    <xacro:open_manipulator_x prefix="arm_" />
+
+    <!-- 직접 만든 팔과 같은 자리에 고정함. 0.012는 link1 원점에서 받침 회전축까지의 거리임. -->
+    <joint name="arm_mount_joint" type="fixed">
+        <parent link="base_link" />
+        <child link="arm_link1" />
+        <origin xyz="${cfg.arm_x - 0.012} 0 ${cfg.arm_z}" />
+    </joint>
+
+    <xacro:arm_controller id="yaw" joint="arm_joint1" home="0" />
+    <xacro:arm_controller id="shoulder" joint="arm_joint2" home="${cfg.omx_shoulder_home}" />
+    <xacro:arm_controller id="elbow" joint="arm_joint3" home="${cfg.omx_elbow_home}" />
+    <xacro:arm_controller id="wrist" joint="arm_joint4" home="${cfg.omx_wrist_home}" />
+    <!-- 집게는 열린 정도 0에 붙잡아 둠. -->
+    <xacro:arm_controller id="gripper_left" joint="arm_gripper_left_joint" home="0" />
+    <xacro:arm_controller id="gripper_right" joint="arm_gripper_right_joint" home="0" />
+</robot>

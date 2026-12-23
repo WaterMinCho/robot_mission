@@ -16,12 +16,19 @@ def generate_launch_description():
     rviz_file = os.path.join(pkg_share, 'rviz', 'display.rviz')
     # 런치가 켜질 때 xacro명령 돌려서 설계도를 URDF로 변환하여 ParameterValue가 해당 결과를 문자열(str) 그대로 넘겨줌.(일종의 파싱)
     # ParameterValue가 없으면 런치가 URDF를 YAML로 풀어 읽다가 실패함.
-    robot_description = ParameterValue(Command(['xacro ', urdf_file]), value_type=str)
+    robot_description = ParameterValue(
+        Command(['xacro ', urdf_file, ' arm:=', LaunchConfiguration('arm')]), value_type=str
+    )
 
     rviz_config_arg = DeclareLaunchArgument(
         'rviz_config',
         default_value=rviz_file,
         description='모델 확인용 RViz 설정 파일 경로',
+    )
+
+    arm_arg = DeclareLaunchArgument(
+        'arm', default_value='own', choices=['own', 'omx'],
+        description='own은 직접 만든 팔, omx는 OpenMANIPULATOR-X',
     )
 
     state_publisher = Node(
@@ -44,6 +51,7 @@ def generate_launch_description():
 
     return LaunchDescription([
         rviz_config_arg,
+        arm_arg,
         state_publisher,
         joint_gui,
         rviz,

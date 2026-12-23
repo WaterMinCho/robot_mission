@@ -73,4 +73,8 @@
         <child link="arm_tip" />
         <origin xyz="0 0 ${cfg.arm_fore_length}" />
     </joint>
+
+    <xacro:arm_controller id="yaw" joint="arm_yaw_joint" home="0" />
+    <xacro:arm_controller id="shoulder" joint="arm_shoulder_joint" home="${cfg.arm_shoulder_home}" />
+    <xacro:arm_controller id="elbow" joint="arm_elbow_joint" home="${cfg.arm_elbow_home}" />
 </robot>

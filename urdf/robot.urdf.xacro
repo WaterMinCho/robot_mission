@@ -21,6 +21,13 @@
 
     <xacro:include filename="gazebo/wheels.xacro" />
 
-    <xacro:include filename="parts/arm.xacro" />
+    <!-- 팔은 하나만 넣음. own은 직접 만든 팔, omx는 가져온 OpenMANIPULATOR-X임. -->
+    <xacro:arg name="arm" default="own" />
     <xacro:include filename="gazebo/arm.xacro" />
+    <xacro:if value="${'$(arg arm)' == 'own'}">
+        <xacro:include filename="parts/arm.xacro" />
+    </xacro:if>
+    <xacro:if value="${'$(arg arm)' == 'omx'}">
+        <xacro:include filename="parts/arm_omx.xacro" />
+    </xacro:if>
 </robot>

@@ -38,9 +38,18 @@ def generate_launch_description():
         'gz_flags', default_value='-r', description='월드 경로 앞에 붙일 Gazebo 실행 옵션'
     )
 
-    # RealSense가 제공하는 메시를 Gazebo에서 찾을 수 있도록 실행 전에 경로를 추가함.
+    arm_arg = DeclareLaunchArgument(
+        'arm', default_value='own', choices=['own', 'omx'],
+        description='own은 직접 만든 팔, omx는 OpenMANIPULATOR-X'
+    )
+
+    # RealSense와 OpenMANIPULATOR-X의 메시를 Gazebo에서 찾을 수 있도록 실행 전에 경로를 추가함.
     sensor_path = AppendEnvironmentVariable(
         'GZ_SIM_RESOURCE_PATH', os.path.join(get_package_prefix('realsense2_description'), 'share')
+    )
+    omx_path = AppendEnvironmentVariable(
+        'GZ_SIM_RESOURCE_PATH',
+        os.path.join(get_package_prefix('open_manipulator_description'), 'share')
     )
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(gz_launch),
@@ -48,7 +57,9 @@ def generate_launch_description():
     )
 
     # URDF가 YAML로 해석되지 않도록 문자열로 전달함.
-    robot_description = ParameterValue(Command(['xacro ', xacro_file]), value_type=str)
+    robot_description = ParameterValue(
+        Command(['xacro ', xacro_file, ' arm:=', LaunchConfiguration('arm')]), value_type=str
+    )
     state_publisher = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
@@ -74,6 +85,7 @@ def generate_launch_description():
         '/arm/yaw@std_msgs/msg/Float64]gz.msgs.Double',
         '/arm/shoulder@std_msgs/msg/Float64]gz.msgs.Double',
         '/arm/elbow@std_msgs/msg/Float64]gz.msgs.Double',
+        '/arm/wrist@std_msgs/msg/Float64]gz.msgs.Double',
     ]
     for camera_id in ('camera', 'upper', 'left', 'right'):
         bridge_topics.extend([
@@ -104,7 +116,9 @@ def generate_launch_description():
         spawn_z_arg,
         use_rviz_arg,
         gz_flags_arg,
+        arm_arg,
         sensor_path,
+        omx_path,
         gazebo,
         state_publisher,
         spawn_robot,

@@ -80,6 +80,10 @@
     <xacro:property name="arm_elbow_limit" value="160" />
     <xacro:property name="arm_shoulder_home" value="-30" />
     <xacro:property name="arm_elbow_home" value="150" />
+    <!-- 가져온 팔의 원위치(도). 상부 카메라 뒤쪽에 접어 둠. -->
+    <xacro:property name="omx_shoulder_home" value="-80" />
+    <xacro:property name="omx_elbow_home" value="30" />
+    <xacro:property name="omx_wrist_home" value="100" />
     <!-- 최대 토크(N·m)와 움직이는 속도(rad/s). 관절의 속도 한계가 움직이는 속도와 같으면
          목표각을 지나쳐도 멈추지 않아 두 배로 둠. -->
     <xacro:property name="arm_effort" value="3.0" />

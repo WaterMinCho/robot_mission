@@ -1,11 +1,11 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
     <!-- /arm/이름 토픽으로 받은 각도(rad)까지 관절을 돌림. home은 켤 때 잡는 원위치임. -->
-    <xacro:macro name="arm_controller" params="id home">
+    <xacro:macro name="arm_controller" params="id joint home">
         <gazebo>
             <plugin filename="gz-sim-joint-position-controller-system"
                     name="gz::sim::systems::JointPositionController">
-                <joint_name>arm_${id}_joint</joint_name>
+                <joint_name>${joint}</joint_name>
                 <topic>/arm/${id}</topic>
                 <initial_position>${radians(home)}</initial_position>
                 <!-- 힘 대신 속도로 움직임. 이때 cmd_max는 최고 속도(rad/s)임. -->
@@ -14,8 +14,4 @@
             </plugin>
         </gazebo>
     </xacro:macro>
-
-    <xacro:arm_controller id="yaw" home="0" />
-    <xacro:arm_controller id="shoulder" home="${cfg.arm_shoulder_home}" />
-    <xacro:arm_controller id="elbow" home="${cfg.arm_elbow_home}" />
 </robot>
