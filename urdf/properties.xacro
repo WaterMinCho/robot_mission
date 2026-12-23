@@ -1,42 +1,43 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-    <!-- base_link 기준 +X 전방, +Y 왼쪽, +Z 위. 길이 m, 질량 kg, 관성 kg·m². -->
+    <!-- base_link 기준으로 앞이 +X, 왼쪽이 +Y, 위가 +Z. 단위는 m, kg. -->
 
-    <!-- 차체 충돌 상자 치수. 외장 메시의 실제 크기는 DAE 파일에 저장됨. -->
-    <xacro:property name="base_length" value="0.40" />
-    <xacro:property name="base_width" value="0.30" />
-    <xacro:property name="base_height" value="0.20" />
-    <xacro:property name="base_mass" value="5.0" />
-    <!-- 기존 차체 관성값을 유지함. 차체 치수나 질량을 바꿀 때 함께 재산정함. -->
-    <xacro:property name="base_ixx" value="0.054" />
-    <xacro:property name="base_iyy" value="0.083" />
-    <xacro:property name="base_izz" value="0.104" />
+    <!-- 차체 크기(m). 차체 DAE 파일이 길이 0.40m 기준이라 shell_scale만큼 키워서 씀. -->
+    <xacro:property name="base_length" value="0.60" />
+    <xacro:property name="base_width" value="0.45" />
+    <xacro:property name="base_height" value="0.30" />
+    <xacro:property name="shell_scale" value="${base_length / 0.40}" />
+    <xacro:property name="base_mass" value="17.0" />
+    <!-- 관성은 직육면체 공식으로 계산함. -->
+    <xacro:property name="base_ixx" value="${base_mass * (base_width**2 + base_height**2) / 12}" />
+    <xacro:property name="base_iyy" value="${base_mass * (base_length**2 + base_height**2) / 12}" />
+    <xacro:property name="base_izz" value="${base_mass * (base_length**2 + base_width**2) / 12}" />
 
-    <!-- 바퀴. wheelbase는 앞뒤 축 간격, side_gap은 차체와 타이어 안쪽의 틈임. -->
-    <xacro:property name="wheelbase" value="0.26" />
-    <xacro:property name="wheel_radius" value="0.07" />
-    <xacro:property name="wheel_width" value="0.04" />
-    <xacro:property name="wheel_mass" value="0.30" />
-    <xacro:property name="side_gap" value="0.005" />
-    <xacro:property name="clearance" value="0.05" />
+    <!-- wheelbase는 앞뒤 바퀴 간격, side_gap은 차체와 바퀴 사이 틈, clearance는 바닥에서 차체까지 높이. -->
+    <xacro:property name="wheelbase" value="0.39" />
+    <xacro:property name="wheel_radius" value="0.105" />
+    <xacro:property name="wheel_width" value="0.06" />
+    <xacro:property name="wheel_mass" value="1.0" />
+    <xacro:property name="side_gap" value="0.0075" />
+    <xacro:property name="clearance" value="0.075" />
 
-    <!-- 좌우 바퀴 중심 간격 및 차체 중심 기준 축 위치. 좌우 부호는 조립할 때 지정함. -->
+    <!-- 바퀴 위치. 앞뒤, 좌우 부호는 robot.urdf.xacro에서 붙임. -->
     <xacro:property name="wheel_separation" value="${base_width + wheel_width + 2 * side_gap}" />
     <xacro:property name="wheel_x" value="${wheelbase / 2}" />
     <xacro:property name="wheel_y" value="${wheel_separation / 2}" />
-    <!-- 안착 높이는 차체 높이의 절반 + 지상고. 변경 시 sim.launch.py의 생성 높이도 확인함. -->
+    <!-- base_height나 clearance를 바꾸면 sim.launch.py의 spawn_z도 바꿔야 함. -->
     <xacro:property name="wheel_z" value="${wheel_radius - base_height / 2 - clearance}" />
 
-    <!-- 장식용 휠과 가운데 덮개. 두께는 타이어 폭에 양쪽 돌출분을 더한 값임. -->
-    <xacro:property name="rim_radius" value="0.044" />
-    <xacro:property name="rim_width" value="${wheel_width + 2 * 0.006}" />
-    <xacro:property name="hub_radius" value="0.018" />
-    <xacro:property name="hub_width" value="${wheel_width + 2 * 0.008}" />
+    <!-- 휠이랑 허브가 타이어보다 양옆으로 조금 튀어나오게 함. -->
+    <xacro:property name="rim_radius" value="0.066" />
+    <xacro:property name="rim_width" value="${wheel_width + 2 * 0.009}" />
+    <xacro:property name="hub_radius" value="0.027" />
+    <xacro:property name="hub_width" value="${wheel_width + 2 * 0.012}" />
     <xacro:property name="rubber_rgba" value="0.15 0.17 0.20 1" />
     <xacro:property name="silver_rgba" value="0.82 0.86 0.91 1" />
-    <!-- 휠 바깥쪽 회전 표시의 폭과 두께(m), 색상을 지정함. -->
-    <xacro:property name="marker_width" value="0.010" />
-    <xacro:property name="marker_depth" value="0.001" />
+    <!-- 바퀴에 붙이는 주황색 표시의 크기와 색. -->
+    <xacro:property name="marker_width" value="0.015" />
+    <xacro:property name="marker_depth" value="0.0015" />
     <xacro:property name="marker_rgba" value="1.0 0.28 0.01 1" />
 
     <!-- RGB-D 기본 설정. 해상도 px, 갱신 빈도 Hz, 수평 화각 rad(약 87도), 깊이 m. -->
@@ -56,8 +57,8 @@
     <xacro:property name="side_y" value="${base_width / 2}" />
     <xacro:property name="side_z" value="${base_height / 2}" />
 
-    <!-- 선반 위를 보는 상부 센서는 지붕보다 2cm 높게 배치함. -->
-    <xacro:property name="upper_xyz" value="0 0 ${base_height / 2 + 0.02}" />
+    <!-- 선반 위를 보는 상부 카메라. 지붕보다 3cm 높음. -->
+    <xacro:property name="upper_xyz" value="0 0 ${base_height / 2 + 0.03}" />
     <xacro:property name="upper_tilt_deg" value="65" />
     <xacro:property name="upper_width" value="960" />
     <xacro:property name="upper_height" value="540" />

@@ -4,7 +4,8 @@
         <!-- 화면에 보이는 외장은 DAE를 사용하고, 접촉 계산은 단순한 상자로 처리함. -->
         <visual>
             <geometry>
-                <mesh filename="file://$(find robot_mission)/meshes/model3-shell.dae" />
+                <mesh filename="file://$(find robot_mission)/meshes/model3-shell.dae"
+                      scale="${cfg.shell_scale} ${cfg.shell_scale} ${cfg.shell_scale}" />
             </geometry>
         </visual>
         <collision>
