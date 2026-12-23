@@ -44,6 +44,19 @@
                 <inertia ixx="${i_xz}" ixy="0" ixz="0" iyy="${i_y}" iyz="0" izz="${i_xz}" />
             </inertial>
         </link>
+        <!-- 회전할 때 타이어가 축 방향으로 조금씩 미끄러지도록 설정함. -->
+        <gazebo reference="${id}_wheel">
+            <collision>
+                <surface>
+                    <friction>
+                        <ode>
+                            <fdir1>0 0 1</fdir1>
+                            <slip1>0.035</slip1>
+                        </ode>
+                    </friction>
+                </surface>
+            </collision>
+        </gazebo>
 
         <!-- 좌우 모두 +Y축을 중심으로 회전함. 양의 각도에서 휠 윗점은 전방(+X)으로 이동함. -->
         <joint name="${id}_wheel_joint" type="continuous">

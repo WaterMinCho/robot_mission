@@ -68,6 +68,9 @@ def generate_launch_description():
     bridge_topics = [
         '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
         '/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model',
+        '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
+        '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
+        '/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V',
     ]
     for camera_id in ('camera', 'upper', 'left', 'right'):
         bridge_topics.extend([
