@@ -39,13 +39,17 @@ def generate_launch_description():
     )
 
     arm_arg = DeclareLaunchArgument(
-        'arm', default_value='own', choices=['own'],
-        description='own은 직접 만든 팔'
+        'arm', default_value='own', choices=['own', 'omy'],
+        description='own은 직접 만든 팔, omy는 OMY-F3M'
     )
 
-    # RealSense의 메시를 Gazebo에서 찾을 수 있도록 실행 전에 경로를 추가함.
+    # RealSense와 OMY-F3M의 메시를 Gazebo에서 찾을 수 있도록 실행 전에 경로를 추가함.
     sensor_path = AppendEnvironmentVariable(
         'GZ_SIM_RESOURCE_PATH', os.path.join(get_package_prefix('realsense2_description'), 'share')
+    )
+    omy_path = AppendEnvironmentVariable(
+        'GZ_SIM_RESOURCE_PATH',
+        os.path.join(get_package_prefix('open_manipulator_description'), 'share')
     )
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(gz_launch),
@@ -79,7 +83,8 @@ def generate_launch_description():
         '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
         '/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V',
     ]
-    for joint in ('yaw', 'shoulder', 'elbow', 'wrist', 'gripper'):
+    # hand_yaw, hand_roll은 omy에만 있음.
+    for joint in ('yaw', 'shoulder', 'elbow', 'wrist', 'hand_yaw', 'hand_roll', 'gripper'):
         bridge_topics.append(f'/arm/{joint}@std_msgs/msg/Float64]gz.msgs.Double')
     for camera_id in ('camera', 'upper', 'left', 'right'):
         bridge_topics.extend([
@@ -112,6 +117,7 @@ def generate_launch_description():
         gz_flags_arg,
         arm_arg,
         sensor_path,
+        omy_path,
         gazebo,
         state_publisher,
         spawn_robot,

@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <!-- ROBOTIS OMY-F3M 팔(관절 6개)과 집게를 open_manipulator_description 패키지에서 불러옴. -->
+    <xacro:property name="omy" value="$(find open_manipulator_description)/urdf/omy_f3m" />
+    <xacro:include filename="${omy}/omy_f3m_arm.urdf.xacro" />
+    <xacro:include filename="${omy}/rh_p12_rn_a.urdf.xacro" />
+    <xacro:omy_f3m prefix="arm_" />
+    <xacro:rh_p12_rn_a prefix="arm_" />
+
+    <joint name="arm_mount_joint" type="fixed">
+        <parent link="base_link" />
+        <child link="arm_link0" />
+        <origin xyz="${cfg.arm_x} 0 ${cfg.arm_z}" />
+    </joint>
+    <!-- 집게 붙이는 위치는 제조사 파일(omy_f3m.urdf.xacro) 값 그대로임. -->
+    <joint name="arm_gripper_mount_joint" type="fixed">
+        <parent link="arm_end_effector_flange_link" />
+        <child link="arm_rh_p12_rn_base" />
+        <origin xyz="0 -0.006 0" rpy="1.57 -1.57 0" />
+    </joint>
+    <!-- arm_tip 위치도 제조사 파일 값. 집게가 뻗는 쪽이 X축이 되게 돌림. -->
+    <link name="arm_tip" />
+    <joint name="arm_tip_joint" type="fixed">
+        <parent link="arm_end_effector_flange_link" />
+        <child link="arm_tip" />
+        <origin xyz="0 -0.141 0" rpy="0 0 ${-pi / 2}" />
+    </joint>
+
+    <xacro:arm_controller id="yaw" joint="arm_joint1" home="0" />
+    <xacro:arm_controller id="shoulder" joint="arm_joint2" home="${cfg.omy_shoulder_home}" />
+    <xacro:arm_controller id="elbow" joint="arm_joint3" home="${cfg.omy_elbow_home}" />
+    <xacro:arm_controller id="wrist" joint="arm_joint4" home="${cfg.omy_wrist_home}" />
+    <xacro:arm_controller id="hand_yaw" joint="arm_joint5" home="${cfg.omy_hand_yaw_home}" />
+    <xacro:arm_controller id="hand_roll" joint="arm_joint6" home="0" />
+
+    <!-- 집게 관절 4개가 /arm/gripper를 같이 받음. 모델에 적힌 최대 토크가 1000이라 cmd_max로 줄임. -->
+    <xacro:macro name="omy_finger" params="joint">
+        <gazebo>
+            <plugin filename="gz-sim-joint-position-controller-system"
+                    name="gz::sim::systems::JointPositionController">
+                <joint_name>arm_${joint}</joint_name>
+                <topic>/arm/gripper</topic>
+                <p_gain>20</p_gain>
+                <cmd_max>${cfg.omy_grip_torque}</cmd_max>
+                <cmd_min>${-cfg.omy_grip_torque}</cmd_min>
+            </plugin>
+        </gazebo>
+    </xacro:macro>
+    <xacro:omy_finger joint="rh_r1_joint" />
+    <xacro:omy_finger joint="rh_r2" />
+    <xacro:omy_finger joint="rh_l1" />
+    <xacro:omy_finger joint="rh_l2" />
+
+    <!-- 제조사 파일은 손가락 관성이 전부 0.000001이라, 그대로 쓰면 상자를 1N 정도로밖에 못 누름.
+         끝마디에 관성을 더하면 4.5N 정도로 누름. -->
+    <xacro:macro name="omy_finger_inertia" params="side">
+        <link name="arm_finger_inertia_${side}">
+            <inertial>
+                <mass value="0.02" />
+                <inertia ixx="${cfg.omy_finger_inertia}" ixy="0" ixz="0"
+                         iyy="${cfg.omy_finger_inertia}" iyz="0" izz="${cfg.omy_finger_inertia}" />
+            </inertial>
+        </link>
+        <joint name="arm_finger_inertia_${side}_joint" type="fixed">
+            <parent link="arm_rh_p12_rn_${side}2" />
+            <child link="arm_finger_inertia_${side}" />
+            <origin xyz="0 0 0.022" />
+        </joint>
+    </xacro:macro>
+    <xacro:omy_finger_inertia side="r" />
+    <xacro:omy_finger_inertia side="l" />
+</robot>

@@ -27,8 +27,8 @@ def generate_launch_description():
     )
 
     arm_arg = DeclareLaunchArgument(
-        'arm', default_value='own', choices=['own'],
-        description='own은 직접 만든 팔',
+        'arm', default_value='own', choices=['own', 'omy'],
+        description='own은 직접 만든 팔, omy는 OMY-F3M',
     )
 
     state_publisher = Node(

@@ -21,9 +21,13 @@
 
     <xacro:include filename="gazebo/wheels.xacro" />
 
+    <!-- arm:=own이면 직접 만든 팔, arm:=omy면 ROBOTIS OMY-F3M을 붙임. -->
     <xacro:arg name="arm" default="own" />
     <xacro:include filename="gazebo/arm.xacro" />
     <xacro:if value="${'$(arg arm)' == 'own'}">
         <xacro:include filename="parts/arm.xacro" />
+    </xacro:if>
+    <xacro:if value="${'$(arg arm)' == 'omy'}">
+        <xacro:include filename="parts/arm_omy.xacro" />
     </xacro:if>
 </robot>

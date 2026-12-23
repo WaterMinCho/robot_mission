@@ -100,9 +100,17 @@
     <xacro:property name="arm_elbow_home" value="155" />
     <xacro:property name="arm_wrist_home" value="-130" />
     <!-- 최대 토크(N·m)와 속도(rad/s). 0.5kg을 들고 팔을 옆으로 다 펴면 어깨에 8.6N·m 정도 걸림.
-         arm_speed가 더 빠르면 집은 상자가 집게 안에서 돌아감.
+         두 팔 다 arm_speed로 움직임. 더 빠르면 집은 상자가 집게 안에서 돌아감.
          관절 속도 한계가 arm_speed와 같으면 목표 각도를 지나쳐도 안 멈춰서 2배로 잡음. -->
     <xacro:property name="arm_effort" value="12.0" />
     <xacro:property name="arm_speed" value="0.5" />
     <xacro:property name="arm_speed_limit" value="${2 * arm_speed}" />
+    <!-- omy 원위치(도). 팔은 상부 카메라 뒤로 접고 집게는 왼쪽을 보게 함. -->
+    <xacro:property name="omy_shoulder_home" value="-60" />
+    <xacro:property name="omy_elbow_home" value="140" />
+    <xacro:property name="omy_wrist_home" value="-80" />
+    <xacro:property name="omy_hand_yaw_home" value="180" />
+    <xacro:property name="omy_grip_torque" value="1.0" />
+    <!-- 손가락 끝마디에 더하는 관성. 상자를 집어 보면서 맞춘 값임(실제 제품 값 아님). -->
+    <xacro:property name="omy_finger_inertia" value="0.0003" />
 </robot>
