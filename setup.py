@@ -8,7 +8,7 @@ package_name = 'robot_mission'
 
 
 def install_tree(root, suffixes):
-    # 상대 경로를 유지해야 설치 후에도 Xacro가 하위 폴더의 파일을 찾을 수 있음.
+    # 폴더 구조까지 그대로 복사해야 설치한 뒤에도 xacro가 하위 폴더 파일을 찾음.
     for folder, _, names in os.walk(root):
         files = [
             os.path.join(folder, name) for name in sorted(names)
@@ -51,6 +51,7 @@ setup(
         'console_scripts': [
             'arm_goto = robot_mission.arm_goto:main',
             'arm_gripper = robot_mission.arm_gripper:main',
+            'pick = robot_mission.pick:main',
         ],
     },
 )
