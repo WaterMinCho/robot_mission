@@ -64,31 +64,45 @@
     <xacro:property name="upper_height" value="540" />
     <xacro:property name="upper_far" value="10.0" />
 
-    <!-- 뒤쪽 지붕에 세운 3관절 팔. 길이는 관절에서 다음 관절까지이고 fore는 팔 끝까지임. -->
-    <xacro:property name="arm_x" value="-0.12" />
-    <xacro:property name="arm_z" value="${base_height / 2 - 0.02}" />
-    <xacro:property name="arm_base_length" value="0.08" />
-    <xacro:property name="arm_upper_length" value="0.16" />
-    <xacro:property name="arm_fore_length" value="0.16" />
-    <xacro:property name="arm_base_radius" value="0.025" />
-    <xacro:property name="arm_radius" value="0.012" />
-    <xacro:property name="arm_base_mass" value="0.20" />
-    <xacro:property name="arm_upper_mass" value="0.18" />
-    <xacro:property name="arm_fore_mass" value="0.12" />
-    <!-- 관절 한계와 원위치(도). 0도는 팔을 위로 편 자세, 양의 각도는 팔이 뻗는 쪽으로 숙임. -->
-    <xacro:property name="arm_yaw_limit" value="170" />
+    <!-- 지붕 뒤쪽에 붙인 4관절 팔. 길이는 관절과 관절 사이 거리(m).
+         다 펴면 어깨에서 손가락 끝까지 0.34 + 0.33 + 0.05 + 0.03 + 0.10 = 0.85m. -->
+    <xacro:property name="arm_x" value="${-0.3 * base_length}" />
+    <xacro:property name="arm_z" value="${base_height / 2 - 0.03}" />
+    <xacro:property name="arm_base_length" value="0.155" />
+    <xacro:property name="arm_upper_length" value="0.34" />
+    <xacro:property name="arm_fore_length" value="0.33" />
+    <xacro:property name="arm_hand_length" value="0.05" />
+    <xacro:property name="arm_base_radius" value="0.06" />
+    <xacro:property name="arm_radius" value="0.025" />
+    <xacro:property name="arm_base_mass" value="0.50" />
+    <xacro:property name="arm_upper_mass" value="0.50" />
+    <xacro:property name="arm_fore_mass" value="0.35" />
+    <xacro:property name="arm_hand_mass" value="0.05" />
+    <!-- 집게 크기(m). x는 두께, y는 벌어지는 방향, z는 팔이 뻗는 방향. -->
+    <xacro:property name="palm_x" value="0.04" />
+    <xacro:property name="palm_y" value="0.13" />
+    <xacro:property name="palm_z" value="0.03" />
+    <xacro:property name="palm_mass" value="0.12" />
+    <xacro:property name="finger_x" value="0.024" />
+    <xacro:property name="finger_y" value="0.01" />
+    <xacro:property name="finger_z" value="0.10" />
+    <xacro:property name="finger_mass" value="0.04" />
+    <!-- 손가락 한쪽이 벌어지는 거리(m), 미는 힘(N), 속도(m/s). -->
+    <xacro:property name="gripper_open" value="0.055" />
+    <xacro:property name="gripper_effort" value="20.0" />
+    <xacro:property name="gripper_speed" value="0.03" />
+    <!-- 관절 한계와 원위치(도). yaw는 +면 왼쪽으로 돌고, 나머지는 0도면 위로 서고 +면 앞으로 숙임. -->
+    <xacro:property name="arm_yaw_limit" value="180" />
     <xacro:property name="arm_shoulder_limit" value="105" />
     <xacro:property name="arm_elbow_limit" value="160" />
-    <xacro:property name="arm_shoulder_home" value="-30" />
-    <xacro:property name="arm_elbow_home" value="150" />
-    <!-- 가져온 팔의 원위치(도). 상부 카메라 뒤쪽에 접어 둠. -->
-    <xacro:property name="omx_shoulder_home" value="-80" />
-    <xacro:property name="omx_elbow_home" value="30" />
-    <xacro:property name="omx_wrist_home" value="100" />
-    <!-- 최대 토크(N·m)와 움직이는 속도(rad/s). 관절의 속도 한계가 움직이는 속도와 같으면
-         목표각을 지나쳐도 멈추지 않아 두 배로 둠. -->
-    <xacro:property name="arm_effort" value="3.0" />
-    <xacro:property name="arm_speed" value="1.0" />
+    <xacro:property name="arm_wrist_limit" value="135" />
+    <xacro:property name="arm_shoulder_home" value="-45" />
+    <xacro:property name="arm_elbow_home" value="155" />
+    <xacro:property name="arm_wrist_home" value="-130" />
+    <!-- 최대 토크(N·m)와 속도(rad/s). 0.5kg을 들고 팔을 옆으로 다 펴면 어깨에 8.6N·m 정도 걸림.
+         arm_speed가 더 빠르면 집은 상자가 집게 안에서 돌아감.
+         관절 속도 한계가 arm_speed와 같으면 목표 각도를 지나쳐도 안 멈춰서 2배로 잡음. -->
+    <xacro:property name="arm_effort" value="12.0" />
+    <xacro:property name="arm_speed" value="0.5" />
     <xacro:property name="arm_speed_limit" value="${2 * arm_speed}" />
-    <xacro:property name="arm_rgba" value="0.93 0.94 0.96 1" />
 </robot>

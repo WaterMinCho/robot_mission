@@ -39,17 +39,13 @@ def generate_launch_description():
     )
 
     arm_arg = DeclareLaunchArgument(
-        'arm', default_value='own', choices=['own', 'omx'],
-        description='own은 직접 만든 팔, omx는 OpenMANIPULATOR-X'
+        'arm', default_value='own', choices=['own'],
+        description='own은 직접 만든 팔'
     )
 
-    # RealSense와 OpenMANIPULATOR-X의 메시를 Gazebo에서 찾을 수 있도록 실행 전에 경로를 추가함.
+    # RealSense의 메시를 Gazebo에서 찾을 수 있도록 실행 전에 경로를 추가함.
     sensor_path = AppendEnvironmentVariable(
         'GZ_SIM_RESOURCE_PATH', os.path.join(get_package_prefix('realsense2_description'), 'share')
-    )
-    omx_path = AppendEnvironmentVariable(
-        'GZ_SIM_RESOURCE_PATH',
-        os.path.join(get_package_prefix('open_manipulator_description'), 'share')
     )
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(gz_launch),
@@ -82,11 +78,9 @@ def generate_launch_description():
         '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
         '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
         '/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V',
-        '/arm/yaw@std_msgs/msg/Float64]gz.msgs.Double',
-        '/arm/shoulder@std_msgs/msg/Float64]gz.msgs.Double',
-        '/arm/elbow@std_msgs/msg/Float64]gz.msgs.Double',
-        '/arm/wrist@std_msgs/msg/Float64]gz.msgs.Double',
     ]
+    for joint in ('yaw', 'shoulder', 'elbow', 'wrist', 'gripper'):
+        bridge_topics.append(f'/arm/{joint}@std_msgs/msg/Float64]gz.msgs.Double')
     for camera_id in ('camera', 'upper', 'left', 'right'):
         bridge_topics.extend([
             f'/{camera_id}/image@sensor_msgs/msg/Image[gz.msgs.Image',
@@ -118,7 +112,6 @@ def generate_launch_description():
         gz_flags_arg,
         arm_arg,
         sensor_path,
-        omx_path,
         gazebo,
         state_publisher,
         spawn_robot,

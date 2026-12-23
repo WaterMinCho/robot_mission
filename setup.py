@@ -50,6 +50,7 @@ setup(
     entry_points={
         'console_scripts': [
             'arm_goto = robot_mission.arm_goto:main',
+            'arm_gripper = robot_mission.arm_gripper:main',
         ],
     },
 )
