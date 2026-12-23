@@ -31,7 +31,7 @@ setup(
         ('share/' + package_name, ['package.xml']),
         (os.path.join('share', package_name, 'launch'), glob('launch/*')),
         *install_tree('urdf', ('.xacro', '.urdf')),
-        *install_tree('meshes', ('.dae', '.md')),
+        *install_tree('meshes', ('.dae', '.stl', '.md')),
         (os.path.join('share', package_name, 'worlds'), glob('worlds/*')),
         # rviz폴더 만든 후에 해당 줄을 추가함. -> 빌드에 포함시킬 파일 목록인 것임.
         (os.path.join('share', package_name, 'rviz'), glob('rviz/*')),
